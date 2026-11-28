@@ -32,6 +32,21 @@ def releaseStoreFile = keystoreProperties['storeFile']
         : null
 def hasReleaseKeystore = releaseStoreFile != null && releaseStoreFile.exists()
 
+// MonTupe icons are drawn by scripts/generate_icons.py (no binary assets in
+// git). Regenerate them before every build when Python 3 is available (CI);
+// local builds without Python keep whatever icons are already in res/.
+tasks.register('generateMonTupeIcons', Exec) {
+    def script = file("${rootProject.projectDir}/../scripts/generate_icons.py")
+    onlyIf { script.exists() }
+    workingDir rootProject.projectDir.parentFile
+    commandLine 'bash', '-c',
+            'python3 -c "import PIL" 2>/dev/null || pip install --quiet pillow; python3 scripts/generate_icons.py'
+    ignoreExitValue true
+}
+tasks.matching { it.name == 'preBuild' }.configureEach {
+    dependsOn 'generateMonTupeIcons'
+}
+
 gradle.taskGraph.whenReady { taskGraph ->
     def buildingRelease = taskGraph.allTasks.any { task ->
         task.name.toLowerCase(Locale.ROOT).contains('release')
