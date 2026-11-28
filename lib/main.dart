@@ -124,7 +124,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   title: AppInfo.myApp.name,
                   theme: AppTheme.dynamicTheme(
                     lightDynamic ??
-                        ColorScheme.fromSeed(seedColor: Colors.blue),
+                        ColorScheme.fromSeed(
+                            seedColor: const Color(0xFF6750A4)),
                   ),
                   darkTheme: AppTheme.dynamicTheme(
                     darkDynamic ?? const ColorScheme.dark(),

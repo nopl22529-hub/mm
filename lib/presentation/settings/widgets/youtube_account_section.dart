@@ -50,17 +50,16 @@ class YoutubeAccountSection extends StatelessWidget {
               SettingsActionTile(
                 icon: Icons.account_circle_outlined,
                 title: 'Sign in to YouTube',
-                subtitle: 'Like, subscribe, comment and sync history with your real account',
+                subtitle:
+                    'Like, subscribe, comment and sync history with your real account',
                 onTap: () => _startSignIn(context),
               )
             else ...[
               SettingsActionTile(
                 icon: Icons.account_circle,
-                title: account.title.isEmpty
-                    ? 'YouTube account'
-                    : account.title,
-                subtitle:
-                    account.handle ??
+                title:
+                    account.title.isEmpty ? 'YouTube account' : account.title,
+                subtitle: account.handle ??
                     (account.channelId.isEmpty
                         ? 'Signed in'
                         : account.channelId),
@@ -84,7 +83,8 @@ class YoutubeAccountSection extends StatelessWidget {
               SettingsActionTile(
                 icon: Icons.playlist_add_check,
                 title: 'Import my YouTube subscriptions',
-                subtitle: 'Add the channels you subscribe to on YouTube to this profile',
+                subtitle:
+                    'Add the channels you subscribe to on YouTube to this profile',
                 onTap: () => _importSubscriptions(context),
               ),
               SettingsActionTile(
@@ -200,14 +200,28 @@ class _DeviceCodeDialog extends StatefulWidget {
   State<_DeviceCodeDialog> createState() => _DeviceCodeDialogState();
 }
 
-class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
+class _DeviceCodeDialogState extends State<_DeviceCodeDialog>
+    with WidgetsBindingObserver {
   bool _cancelled = false;
   String? _error;
+
+  /// Fires when the app returns to the foreground so polling resumes
+  /// immediately instead of waiting out a throttled background timer.
+  final StreamController<void> _wakeUps = StreamController<void>.broadcast();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _poll();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed && !_wakeUps.isClosed) {
+      _wakeUps.add(null);
+    }
   }
 
   Future<void> _poll() async {
@@ -215,6 +229,7 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
       await InnertubeAuthImpl().pollForSignIn(
         widget.code,
         isCancelled: () => _cancelled,
+        wakeUps: _wakeUps.stream,
       );
       if (mounted && !_cancelled) Navigator.pop(context, true);
     } on YoutubeAuthException catch (e) {
@@ -231,6 +246,12 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
   @override
   void dispose() {
     _cancelled = true;
+    WidgetsBinding.instance.removeObserver(this);
+    // Wake the poll loop so it sees the cancellation right away.
+    if (!_wakeUps.isClosed) {
+      _wakeUps.add(null);
+      _wakeUps.close();
+    }
     super.dispose();
   }
 
@@ -283,6 +304,11 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
               icon: const Icon(Icons.open_in_new, size: 16),
               label: Text(widget.code.verificationUrl),
             ),
+          ),
+          AppSpacing.height16,
+          const Text(
+            'After approving, come back to FluxTube — sign-in finishes '
+            'automatically.',
           ),
           AppSpacing.height16,
           if (_error != null)

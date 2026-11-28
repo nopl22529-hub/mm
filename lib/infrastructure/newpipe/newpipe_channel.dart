@@ -12,7 +12,7 @@ import 'package:fluxtube/domain/watch/models/newpipe/newpipe_watch_resp.dart';
 /// Platform channel for communicating with NewPipe Extractor on Android.
 /// This service is Android-only. On iOS, it returns unavailable.
 class NewPipeChannel {
-  static const _channel = MethodChannel('com.fazilvk.fluxtube/newpipe');
+  static const _channel = MethodChannel('com.mena.montupe/newpipe');
 
   // Cache for stream URLs with TTL (5 minutes)
   static final Map<String, _CachedStreamInfo> _streamCache = {};

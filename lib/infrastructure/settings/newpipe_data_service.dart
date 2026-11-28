@@ -76,7 +76,7 @@ class NewPipeDataService {
           .substring(0, 15);
       final profileSuffix = profileName == 'default' ? '' : '_$profileName';
       final zipPath =
-          '${docsDir.path}/FluxTubeData$profileSuffix-$timestamp.zip';
+          '${docsDir.path}/MonTupeData$profileSuffix-$timestamp.zip';
       final zipFile = File(zipPath);
       await zipFile.writeAsBytes(zipData);
 
@@ -350,7 +350,7 @@ class NewPipeDataService {
 
     if (savedVideos.isNotEmpty) {
       final playlistId = await newPipeDb.insert('playlists', {
-        'name': 'FluxTube Saved',
+        'name': 'MonTupe Saved',
         'is_thumbnail_permanent': 0,
         'thumbnail_stream_id': -1,
         'display_index': 0,

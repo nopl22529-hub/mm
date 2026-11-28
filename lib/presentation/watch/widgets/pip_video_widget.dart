@@ -197,7 +197,7 @@ class _PipVideoWidgetState extends State<PipVideoWidget> {
 
   void _onNativeViewCreated(int id) {
     _nativeChannel =
-        MethodChannel('com.fazilvk.fluxtube/newpipe_exoplayer_$id');
+        MethodChannel('com.mena.montupe/newpipe_exoplayer_$id');
     ExoPlayerNotificationBridge.instance.attach(_nativeChannel!);
     _nativeChannel!.setMethodCallHandler((call) async {
       if (call.method != 'onState') return;

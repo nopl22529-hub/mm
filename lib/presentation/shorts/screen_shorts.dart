@@ -1323,7 +1323,7 @@ class _ShortVideoController extends ChangeNotifier {
 
   /// Called by the native view once it exists.
   void attach(int viewId) {
-    _channel = MethodChannel('com.fazilvk.fluxtube/short_exoplayer_$viewId');
+    _channel = MethodChannel('com.mena.montupe/short_exoplayer_$viewId');
     _channel!.setMethodCallHandler((call) async {
       switch (call.method) {
         case 'onState':

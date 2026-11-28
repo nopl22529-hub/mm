@@ -385,7 +385,7 @@ class _NewPipeExoPlayerState extends State<NewPipeExoPlayer> {
   }
 
   void _onPlatformViewCreated(int id) {
-    _channel = MethodChannel('com.fazilvk.fluxtube/newpipe_exoplayer_$id');
+    _channel = MethodChannel('com.mena.montupe/newpipe_exoplayer_$id');
     ExoPlayerNotificationBridge.instance.attach(_channel!);
     _channel!.setMethodCallHandler((call) async {
       switch (call.method) {

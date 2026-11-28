@@ -1,5 +1,11 @@
 ## Changelog
 
+### v1.0.0 — MonTupe
+
+- **Rebrand**: The app is now MonTupe by Mena Gerges Fawzy — new name, new violet icon and theme, new package id (`com.mena.montupe`). Install fresh; sign in to YouTube again.
+- **YouTube account (Innertube)**: Persistent TV device-flow sign-in, real-account like/dislike and subscribe/unsubscribe, posting comments as your channel, importing your YouTube subscriptions, reading your real watch history, and reporting MonTupe playback to that history.
+- **Sign-in fix**: Signing in no longer needs split screen — polling survives backgrounding and resumes when you return to the app.
+
 ### v0.10.0
 
 ###### Redesign

@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:fluxtube/core/colors.dart';
 
-/// "Kinetic Obsidian" — the exact Material 3 color tokens exported by the
-/// Stitch-generated dark and light design kits. Kept separate from
+/// "MonTupe Violet" — Material 3 color tokens for the MonTupe
+/// design kits. Kept separate from
 /// [AppTheme] so both the dark and light [ColorScheme]s can share the same
 /// literal source values the design was authored against.
-abstract class _KineticColors {
-  // Dark ("Kinetic Obsidian")
-  static const darkPrimary = Color(0xFFFFB3B2);
-  static const darkOnPrimary = Color(0xFF680013);
-  static const darkPrimaryContainer = Color(0xFFFF525E);
-  static const darkOnPrimaryContainer = Color(0xFF5B0010);
-  static const darkPrimaryFixed = Color(0xFFFFDAD9);
-  static const darkPrimaryFixedDim = Color(0xFFFFB3B2);
-  static const darkOnPrimaryFixed = Color(0xFF410008);
-  static const darkOnPrimaryFixedVariant = Color(0xFF92001F);
+abstract class _MonTupeColors {
+  // Dark ("MonTupe Violet")
+  static const darkPrimary = Color(0xFFD0BCFF);
+  static const darkOnPrimary = Color(0xFF381E72);
+  static const darkPrimaryContainer = Color(0xFF4F378B);
+  static const darkOnPrimaryContainer = Color(0xFFEADDFF);
+  static const darkPrimaryFixed = Color(0xFFEADDFF);
+  static const darkPrimaryFixedDim = Color(0xFFD0BCFF);
+  static const darkOnPrimaryFixed = Color(0xFF21005D);
+  static const darkOnPrimaryFixedVariant = Color(0xFF4F378B);
   static const darkSecondary = Color(0xFFBDF4FF);
   static const darkOnSecondary = Color(0xFF00363D);
   static const darkSecondaryContainer = Color(0xFF00E3FD);
@@ -44,23 +44,23 @@ abstract class _KineticColors {
   static const darkSurfaceContainer = Color(0xFF1F1F1F);
   static const darkSurfaceContainerHigh = Color(0xFF2A2A2A);
   static const darkSurfaceContainerHighest = Color(0xFF353535);
-  static const darkOnSurfaceVariant = Color(0xFFE8BCBB);
-  static const darkOutline = Color(0xFFAE8786);
-  static const darkOutlineVariant = Color(0xFF5E3F3E);
+  static const darkOnSurfaceVariant = Color(0xFFCAC4D0);
+  static const darkOutline = Color(0xFF938F99);
+  static const darkOutlineVariant = Color(0xFF49454F);
   static const darkInverseSurface = Color(0xFFE2E2E2);
   static const darkOnInverseSurface = Color(0xFF303030);
-  static const darkInversePrimary = Color(0xFFBF002C);
-  static const darkSurfaceTint = Color(0xFFFFB3B2);
+  static const darkInversePrimary = Color(0xFF6750A4);
+  static const darkSurfaceTint = Color(0xFFD0BCFF);
 
-  // Light ("Kinetic Alabaster")
-  static const lightPrimary = Color(0xFFBA002B);
+  // Light ("MonTupe Alabaster")
+  static const lightPrimary = Color(0xFF6750A4);
   static const lightOnPrimary = Color(0xFFFFFFFF);
-  static const lightPrimaryContainer = Color(0xFFE90038);
-  static const lightOnPrimaryContainer = Color(0xFFFFFBFF);
-  static const lightPrimaryFixed = Color(0xFFFFDAD9);
-  static const lightPrimaryFixedDim = Color(0xFFFFB3B2);
-  static const lightOnPrimaryFixed = Color(0xFF410008);
-  static const lightOnPrimaryFixedVariant = Color(0xFF92001F);
+  static const lightPrimaryContainer = Color(0xFFEADDFF);
+  static const lightOnPrimaryContainer = Color(0xFF21005D);
+  static const lightPrimaryFixed = Color(0xFFEADDFF);
+  static const lightPrimaryFixedDim = Color(0xFFD0BCFF);
+  static const lightOnPrimaryFixed = Color(0xFF21005D);
+  static const lightOnPrimaryFixedVariant = Color(0xFF4F378B);
   static const lightSecondary = Color(0xFF00696B);
   static const lightOnSecondary = Color(0xFFFFFFFF);
   static const lightSecondaryContainer = Color(0xFF56F5F8);
@@ -92,11 +92,11 @@ abstract class _KineticColors {
   static const lightSurfaceContainerHighest = Color(0xFFE1E3E4);
   static const lightOnSurfaceVariant = Color(0xFF495057);
   static const lightOutline = Color(0xFFDEE2E6);
-  static const lightOutlineVariant = Color(0xFFE8BCBB);
+  static const lightOutlineVariant = Color(0xFFCAC4D0);
   static const lightInverseSurface = Color(0xFF2E3132);
   static const lightOnInverseSurface = Color(0xFFF0F1F2);
-  static const lightInversePrimary = Color(0xFFFFB3B2);
-  static const lightSurfaceTint = Color(0xFFBA002B);
+  static const lightInversePrimary = Color(0xFFD0BCFF);
+  static const lightSurfaceTint = Color(0xFF6750A4);
 
   static const darkScheme = ColorScheme(
     brightness: Brightness.dark,
@@ -204,7 +204,7 @@ abstract class _KineticColors {
   );
 }
 
-/// Text scale transcribed from the Kinetic Obsidian design system, mapped
+/// Text scale transcribed from the MonTupe design system, mapped
 /// onto Material 3's [TextTheme] slots. Font family/color are left to
 /// [ThemeData] (`fontFamily` and `colorScheme.onSurface` respectively) so
 /// this same scale applies to light, dark, and OLED without repeating itself.
@@ -286,9 +286,9 @@ abstract class AppTheme {
         tabBarTheme: TabBarThemeData(indicatorColor: kGreyColor),
         primaryColorLight: kWhiteColor,
         primaryColorDark: kBlackColor,
-        colorScheme: _KineticColors.lightScheme,
+        colorScheme: _MonTupeColors.lightScheme,
         primaryIconTheme: const IconThemeData().copyWith(color: kBlackColor),
-        scaffoldBackgroundColor: _KineticColors.lightScheme.surface,
+        scaffoldBackgroundColor: _MonTupeColors.lightScheme.surface,
         textTheme: _kineticTextTheme(ThemeData.light().textTheme),
         appBarTheme: const AppBarTheme(
             backgroundColor: kWhiteColor, foregroundColor: kBlackColor),
@@ -303,13 +303,13 @@ abstract class AppTheme {
       tabBarTheme:
           TabBarThemeData(indicatorColor: kWhiteColor.withValues(alpha: 0.5)),
       primaryIconTheme: const IconThemeData().copyWith(color: kWhiteColor),
-      colorScheme: _KineticColors.darkScheme,
-      scaffoldBackgroundColor: _KineticColors.darkScheme.surface,
+      colorScheme: _MonTupeColors.darkScheme,
+      scaffoldBackgroundColor: _MonTupeColors.darkScheme.surface,
       dividerTheme: const DividerThemeData().copyWith(color: kGreyOpacityColor),
       textTheme: _kineticTextTheme(ThemeData.dark().textTheme),
       appBarTheme: AppBarTheme(
         // Match the #131313 canvas; pure black is reserved for OLED.
-        backgroundColor: _KineticColors.darkScheme.surface,
+        backgroundColor: _MonTupeColors.darkScheme.surface,
         surfaceTintColor: Colors.transparent,
         foregroundColor: kWhiteColor,
         iconTheme: const IconThemeData().copyWith(color: kWhiteColor),
@@ -331,7 +331,7 @@ abstract class AppTheme {
         primaryColorDark: const Color(0xFF000000),
         tabBarTheme: const TabBarThemeData(indicatorColor: Colors.white),
         primaryIconTheme: const IconThemeData().copyWith(color: kWhiteColor),
-        colorScheme: _KineticColors.oledScheme,
+        colorScheme: _MonTupeColors.oledScheme,
         scaffoldBackgroundColor: const Color(0xFF000000),
         dividerTheme: const DividerThemeData().copyWith(color: Colors.white12),
         textTheme: _kineticTextTheme(ThemeData.dark().textTheme),

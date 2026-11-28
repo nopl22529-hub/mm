@@ -25,7 +25,7 @@ class DownloadImpl implements DownloadService {
   Dio get _dio => ApiClient.downloadDio;
 
   // Platform channel for native MediaMuxer
-  static const _muxerChannel = MethodChannel('com.fazilvk.fluxtube/muxer');
+  static const _muxerChannel = MethodChannel('com.mena.montupe/muxer');
 
   // Track active downloads
   final Map<int, CancelToken> _cancelTokens = {};
@@ -969,7 +969,7 @@ class DownloadImpl implements DownloadService {
 
   Future<Directory> _getDownloadDirectory() async {
     final appDir = await getApplicationDocumentsDirectory();
-    final downloadDir = Directory('${appDir.path}/FluxTube/Downloads');
+    final downloadDir = Directory('${appDir.path}/MonTupe/Downloads');
     if (!await downloadDir.exists()) {
       await downloadDir.create(recursive: true);
     }
@@ -1411,15 +1411,15 @@ class DownloadImpl implements DownloadService {
         // This makes files visible in file managers and media apps
         if (item.downloadType == domain.DownloadType.audioOnly) {
           publicDir = Directory('/storage/emulated/0/Music');
-          subFolder = 'FluxTube';
+          subFolder = 'MonTupe';
         } else {
           publicDir = Directory('/storage/emulated/0/Movies');
-          subFolder = 'FluxTube';
+          subFolder = 'MonTupe';
         }
       } else {
         // On other platforms, use the downloads directory
         publicDir = await getDownloadsDirectory();
-        subFolder = 'FluxTube';
+        subFolder = 'MonTupe';
       }
 
       if (publicDir == null) {

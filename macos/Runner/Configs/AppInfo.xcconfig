@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = fluxtube
+PRODUCT_NAME = MonTupe
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.fazilvk.fluxtube
+PRODUCT_BUNDLE_IDENTIFIER = com.mena.montupe
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2024 com.example. All rights reserved.

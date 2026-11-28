@@ -26,7 +26,7 @@ class UpdateChecker {
   factory UpdateChecker() => _instance;
   UpdateChecker._();
 
-  static const _repo = 'mu-fazil-vk/fluxtube';
+  static const _repo = 'nopl22529-hub/mm';
   static const _minCheckInterval = Duration(hours: 12);
 
   final _dio = Dio(BaseOptions(

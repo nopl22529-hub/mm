@@ -211,8 +211,8 @@ Future<FluxTubeAudioHandler?> initAudioService() async {
     _audioHandler = await AudioService.init(
       builder: () => FluxTubeAudioHandler(),
       config: AudioServiceConfig(
-        androidNotificationChannelId: 'com.fazilvk.fluxtube.audio',
-        androidNotificationChannelName: 'FluxTube Playback',
+        androidNotificationChannelId: 'com.mena.montupe.audio',
+        androidNotificationChannelName: 'MonTupe Playback',
         androidNotificationChannelDescription: 'Media playback controls',
         androidNotificationOngoing: false,
         androidStopForegroundOnPause: true,

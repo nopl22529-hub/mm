@@ -1,18 +1,16 @@
-# FluxTube: YouTube Client App
+# MonTupe: YouTube Client App
 
-![FluxTube](doc/banner.jpg)
+<p align="center"><img src="assets/icon/icon.png" alt="MonTupe" width="160"></p>
 
 <p align="center">
-<a href="https://github.com/mu-fazil-vk/FluxTube/releases" alt="GitHub release"><img src="https://img.shields.io/github/release/mu-fazil-vk/FluxTube.svg" ></a>
-<a href="https://www.gnu.org/licenses/gpl-3.0.en.html" alt="GitHub release"><img src="https://shields.io/badge/License-GPL%20v3-blue.svg" ></a>
-  <a href="https://github.com/mu-fazil-vk/FluxTube/releases" alt="GitHub release"><img src="https://shields.io/badge/Flutter-v3.47.1-blue.svg" ></a>
-  <a href="https://github.com/mu-fazil-vk/FluxTube/releases" alt="GitHub release"><img src="https://img.shields.io/github/downloads/mu-fazil-vk/FluxTube/total.svg?label=FluxTube+Downloads" ></a>
-  <a title="Crowdin" target="_blank" href="https://crowdin.com/project/fluxtube"><img src="https://badges.crowdin.net/fluxtube/localized.svg"></a>
+<a href="https://github.com/nopl22529-hub/mm/releases" alt="GitHub release"><img src="https://img.shields.io/github/release/nopl22529-hub/mm.svg" ></a>
+<a href="https://www.gnu.org/licenses/gpl-3.0.en.html" alt="License GPL v3"><img src="https://shields.io/badge/License-GPL%20v3-blue.svg" ></a>
+  <a href="https://github.com/nopl22529-hub/mm/releases" alt="Flutter"><img src="https://shields.io/badge/Flutter-v3.47.1-blue.svg" ></a>
 </p>
 
 An ad-free YouTube client built with Flutter. Watch YouTube videos without ads, subscribe to channels, retrieve video dislikes, read comments, save videos, and more.
 
-> **Note:** This app was originally created for personal use. If it's not for you, that's fine - just don't use it. I've seen comments calling this a "NewPipe clone." Sure, if that's how you see it. But FluxTube is built with Flutter, supports multiple YouTube services (NewPipe Extractor, Invidious), and the whole point of having multiple backends is to keep the app working - if one service goes down, switch to another. If you actually care about improving it, open an issue. No offense.
+> **Note:** MonTupe is a personal YouTube client by Mena Gerges Fawzy, built with Flutter. It supports multiple YouTube services (NewPipe Extractor, Invidious) so the app keeps working if one service goes down, and it can sign in to your real YouTube account (likes, subscriptions, comments, and watch history sync) via Innertube.
 
 ## Features
 
@@ -29,7 +27,7 @@ An ad-free YouTube client built with Flutter. Watch YouTube videos without ads, 
 - **Dislike Retrieval**: See the number of dislikes on videos.
 - **Comment Section**: Read video comments and replies.
 - **Save Videos**: Save videos to watch later with search and sorting.
-- **Deep Linking**: Open YouTube links directly in FluxTube.
+- **Deep Linking**: Open YouTube links directly in MonTupe.
 - **NewPipe-Compatible Backup**: Import/export data as NewPipe-compatible ZIP files.
 - **Select Your Region**: Customize the content based on your region.
 - **Multi-Language Support**: 12+ languages supported.
@@ -59,24 +57,18 @@ Some features are only available when using the NewPipe Extractor service.
 ## Download
 
 <p>
-  <a href="https://github.com/mu-fazil-vk/FluxTube/releases">
+  <a href="https://github.com/nopl22529-hub/mm/releases">
     <img alt="Get it on GitHub" src="doc/get-it-on-gb.png" width="200">
   </a>
 </p>
 
-<p>
-  <a href="https://apt.izzysoft.de/packages/com.fazilvk.fluxtube">
-    <img alt="Get it on IzzyOnDroid" src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" width="200">
-  </a>
-</p>
-
-You can download the latest version of the app from the [releases page](https://github.com/mu-fazil-vk/FluxTube/releases).
+You can download the latest version of the app from the [releases page](https://github.com/nopl22529-hub/mm/releases).
 
 ## Google Sign-In Setup
 
 Google sign-in is optional. To enable it in your own build:
 
-1. In Google Cloud Console, configure the OAuth consent screen and create an **Android** OAuth client for package `com.fazilvk.fluxtube`.
+1. In Google Cloud Console, configure the OAuth consent screen and create an **Android** OAuth client for package `com.mena.montupe`.
 2. Get your debug certificate's SHA-1 by running `cd android; .\gradlew signingReport` from PowerShell. Add that SHA-1 to the Android OAuth client. If you publish a release, add the release key's SHA-1 too.
 3. Create a **Web application** OAuth client ID. Pass that ID to the build as shown below.
 
@@ -84,11 +76,11 @@ Google sign-in is optional. To enable it in your own build:
 flutter build apk --dart-define=GOOGLE_SERVER_CLIENT_ID=YOUR_WEB_CLIENT_ID
 ```
 
-For iOS, also create an iOS OAuth client for your bundle identifier and pass it with `--dart-define=GOOGLE_IOS_CLIENT_ID=YOUR_IOS_CLIENT_ID`. Google sign-in currently connects the Google identity and shows the account in Settings; FluxTube's video, subscription, and like features continue to use its existing providers.
+For iOS, also create an iOS OAuth client for your bundle identifier and pass it with `--dart-define=GOOGLE_IOS_CLIENT_ID=YOUR_IOS_CLIENT_ID`. Google sign-in currently connects the Google identity and shows the account in Settings; MonTupe's video, subscription, and like features continue to use its existing providers.
 
 ## YouTube Account Sign-In (Innertube, Phase 1)
 
-Separate from the Google identity card above, Settings → **YouTube Account** signs FluxTube in as your real YouTube channel using the OAuth TV device flow: the app shows a code, you enter it at youtube.com/activate, and the app stores the refresh token in platform secure storage (Android Keystore / iOS Keychain) so you stay signed in across restarts. No Google Cloud project is needed for this flow.
+Separate from the Google identity card above, Settings → **YouTube Account** signs MonTupe in as your real YouTube channel using the OAuth TV device flow: the app shows a code, you enter it at youtube.com/activate, and the app stores the refresh token in platform secure storage (Android Keystore / iOS Keychain) so you stay signed in across restarts. No Google Cloud project is needed for this flow.
 
 Phase 1 only signs in and shows your channel in Settings. Like, subscribe, comment, and watch-history sync build on this session in later phases; until then, playback and subscriptions still use the existing anonymous providers and local profiles.
 
@@ -98,7 +90,7 @@ Phase 1 only signs in and shows your channel in Settings. Like, subscribe, comme
 
 **Subscriptions import:** Settings → YouTube Account → "Import my YouTube subscriptions" fetches the channels you subscribe to on YouTube (FEchannels browse, guide as fallback) and adds the missing ones to the current local profile.
 
-**Phase 4 — Watch history:** Settings → YouTube Account → "My YouTube history" reads your account's history (`FEhistory`). Playback in FluxTube is reported to that history the way YouTube's own clients do it: the player response's `videostatsPlaybackUrl` is pinged when playback starts and `videostatsWatchtimeUrl` every 40 seconds while playing, on pause, and at the end (with a random CPN per video). A small reporter polls the player every 5 seconds, so reporting works on the watch screen, in PiP, and in the background. Streams still come from NewPipe.
+**Phase 4 — Watch history:** Settings → YouTube Account → "My YouTube history" reads your account's history (`FEhistory`). Playback in MonTupe is reported to that history the way YouTube's own clients do it: the player response's `videostatsPlaybackUrl` is pinged when playback starts and `videostatsWatchtimeUrl` every 40 seconds while playing, on pause, and at the end (with a random CPN per video). A small reporter polls the player every 5 seconds, so reporting works on the watch screen, in PiP, and in the background. Streams still come from NewPipe.
 
 > Unofficial API notice: this uses YouTube's internal Innertube API, which is not a public Google API. It can break when YouTube changes its clients, and using it may violate YouTube's Terms of Service. Use it with an account you can afford to lose access to, and do not distribute builds with it on app stores.
 
@@ -123,13 +115,13 @@ If Google sign-in is not configured, the APK still builds, but the Google button
 
 The `google-signin-apk` branch builds a signed release APK on GitHub Actions, so Flutter and Android SDK do not need to be installed on your PC. The workflow uses the repository's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, and `ANDROID_KEY_ALIAS` Actions secrets. It also reads `GOOGLE_SERVER_CLIENT_ID` from Actions variables to enable Google sign-in.
 
-After the Google OAuth clients are configured for this app's Android package and signing certificate, set `GOOGLE_SERVER_CLIENT_ID` under **Settings → Secrets and variables → Actions → Variables**. Push to `google-signin-apk` or run **Build Signed Release APK** from the **Actions** tab. Download `fluxtube-apk` from the completed run. Keep the signing key and its passwords private; future APK updates must use the same key.
+After the Google OAuth clients are configured for this app's Android package and signing certificate, set `GOOGLE_SERVER_CLIENT_ID` under **Settings → Secrets and variables → Actions → Variables**. Push to `google-signin-apk` or run **Build Signed Release APK** from the **Actions** tab. Download `montupe-apk` from the completed run. Keep the signing key and its passwords private; future APK updates must use the same key.
 
-## FluxTube vs NewPipe App
+## MonTupe vs NewPipe App
 
-If you select "NewPipe Extractor" as your YouTube service in FluxTube, it uses the same [NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) library under the hood. So what's the difference?
+If you select "NewPipe Extractor" as your YouTube service in MonTupe, it uses the same [NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) library under the hood. So what's the difference?
 
-|                             | FluxTube                                | NewPipe App                   |
+|                             | MonTupe                                | NewPipe App                   |
 | --------------------------- | --------------------------------------- | ----------------------------- |
 | **Framework**         | Flutter (cross-platform)                | Native Android (Kotlin/Java)  |
 | **Multiple Backends** | Yes (NewPipe Extractor, Invidious)      | No (NewPipe Extractor only)   |
@@ -140,7 +132,7 @@ If you select "NewPipe Extractor" as your YouTube service in FluxTube, it uses t
 | **Background Play**   | Yes (with notification controls)        | Yes                           |
 | **System PiP**        | Yes (auto-enter on home press)          | Yes                           |
 
-**TL;DR:** FluxTube gives you options. If NewPipe Extractor stops working tomorrow, you can switch to Invidious and keep watching. NewPipe app is more feature-complete for downloading, but you're stuck with one backend. The UIs are different too.
+**TL;DR:** MonTupe gives you options. If NewPipe Extractor stops working tomorrow, you can switch to Invidious and keep watching. NewPipe app is more feature-complete for downloading, but you're stuck with one backend. The UIs are different too.
 
 ## Recommended Settings
 
@@ -184,13 +176,13 @@ NewPipe Extractor already covers Explode's role (on-device extraction from your 
 
 ## Translations
 
-- Go to [Crowdin](https://crowdin.com/project/fluxtube/invite?h=4d7d9f6ba7c350dc176d6f75a5f569362170999) and help with the translations.
+- MonTupe ships with 12+ languages. Translation files live in `lib/l10n/` as ARB files.
 
 ## Contribution
 
 Contributions are welcome! Whether you have ideas, translations, design changes, code cleaning, or even major code changes, help is always welcome. The app gets better and better with each contribution, no matter how big or small!
 
-If you have any ideas, suggestions, or issues, please open a [new issue](https://github.com/mu-fazil-vk/FluxTube/issues) or submit a pull request.
+If you have any ideas, suggestions, or issues, please open a [new issue](https://github.com/nopl22529-hub/mm/issues) or submit a pull request.
 
 1. Fork the repository.
 2. Create a new branch: `git checkout -b my-feature-branch`
@@ -207,32 +199,18 @@ If you have any ideas, suggestions, or issues, please open a [new issue](https:/
 
 ## License
 
-FluxTube is a free software licensed under GPL v3.0
-
-## Support:
-
-<p><a href="https://www.buymeacoffee.com/fazilvk"> <img align="left" src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="50" width="210" alt="fazilvk" /></a></p><br><br>
-<br>
-
-## Message Me
-
-If you have any questions or need further assistance, feel free to contact me.
-
-<p align="left">
-<a href="https://t.me/fazilvk" target="blank"><img align="center" src="https://www.freepnglogos.com/uploads/telegram-png/telegram-software-wikipedia-2.png" alt="mu_fazil_vk" height="40" width="40" /></a>   
-<a href="https://instagram.com/fazil.v.k" target="blank"><img align="center" src="https://www.freepnglogos.com/uploads/instagram-logo-png-transparent-0.png" alt="fazil.v.k" height="54" width="54" /></a>
-<a href="mailto:fazilvk6@gmail.com" target="blank"><img align="center" src="https://www.freepnglogos.com/uploads/logo-gmail-png/logo-gmail-png-for-gmail-email-client-mac-app-store-16.png" alt="Fazil vk" height="40" width="40" /></a>
+MonTupe is free software licensed under GPL v3.0
 
 ## Privacy Policy
 
-The FluxTube project is designed to offer a private, anonymous YouTube experience. The app ensures no data is collected without your explicit consent. Your privacy is a top priority. Enjoy watching YouTube securely with FluxTube.
+The MonTupe project is designed to offer a private, anonymous YouTube experience. The app ensures no data is collected without your explicit consent. Your privacy is a top priority. Enjoy watching YouTube securely with MonTupe.
 
 ## Warning
 
 ```
 This project was created for learning purposes and is not affiliated with any content provider. 
 All videos, content, and trademarks are the property of their respective owners. 
-FluxTube is not responsible for any copyright infringements. This software is provided "as-is" without 
+MonTupe is not responsible for any copyright infringements. This software is provided "as-is" without 
 any warranty, and the author is not liable for any damages arising from its use.
 
 This project is not officially associated with YouTube. 
