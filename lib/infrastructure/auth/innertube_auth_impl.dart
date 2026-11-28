@@ -154,6 +154,7 @@ class InnertubeAuthImpl extends ChangeNotifier implements YoutubeAuthService {
   Future<YoutubeAccount> pollForSignIn(
     DeviceCodeResponse deviceCode, {
     bool Function()? isCancelled,
+    Stream<void>? wakeUps,
   }) async {
     var interval = deviceCode.interval;
     final deadline = DateTime.now().add(
@@ -164,21 +165,32 @@ class InnertubeAuthImpl extends ChangeNotifier implements YoutubeAuthService {
       if (isCancelled?.call() ?? false) {
         throw YoutubeAuthException('Sign-in cancelled.');
       }
-      await Future<void>.delayed(Duration(seconds: interval));
+      await _waitForNextPoll(interval, wakeUps);
       if (isCancelled?.call() ?? false) {
         throw YoutubeAuthException('Sign-in cancelled.');
       }
 
-      final response = await _dio.post<dynamic>(
-        _tokenUrl,
-        data: {
-          'client_id': _clientId,
-          'client_secret': _clientSecret,
-          'device_code': deviceCode.deviceCode,
-          'grant_type': 'urn:ietf:params:oauth:grant-type:device_code',
-        },
-        options: Options(contentType: Headers.formUrlEncodedContentType),
-      );
+      Response<dynamic> response;
+      try {
+        response = await _dio.post<dynamic>(
+          _tokenUrl,
+          data: {
+            'client_id': _clientId,
+            'client_secret': _clientSecret,
+            'device_code': deviceCode.deviceCode,
+            'grant_type': 'urn:ietf:params:oauth:grant-type:device_code',
+          },
+          options: Options(contentType: Headers.formUrlEncodedContentType),
+        );
+      } catch (e) {
+        // Switching to the browser to enter the code backgrounds the
+        // app, and the request can throw (timeout, deferred
+        // connection) instead of returning authorization_pending.
+        // That is transient: keep polling until the deadline. The
+        // wait at the top of the loop paces the retries.
+        debugPrint('[InnertubeAuth] sign-in poll failed transiently: $e');
+        continue;
+      }
       final data = response.data;
       if (data is! Map<String, dynamic>) {
         continue;
@@ -219,6 +231,21 @@ class InnertubeAuthImpl extends ChangeNotifier implements YoutubeAuthService {
       }
     }
     throw YoutubeAuthException('The sign-in code expired. Please try again.');
+  }
+
+  /// Waits [seconds] before the next sign-in poll, but wakes early
+  /// when [wakeUps] fires (the app returned to the foreground).
+  /// Background timers are throttled by Android, so without this the
+  /// poll after the user approves in the browser can stall until the
+  /// device code expires — the reason sign-in used to need split
+  /// screen to keep FluxTube in the foreground.
+  Future<void> _waitForNextPoll(int seconds, Stream<void>? wakeUps) async {
+    final delay = Future<void>.delayed(Duration(seconds: seconds));
+    if (wakeUps == null) return delay;
+    await Future.any<void>([
+      delay,
+      wakeUps.first.then<void>((_) {}, onError: (_) {}),
+    ]);
   }
 
   @override
@@ -574,23 +601,67 @@ class InnertubeAuthImpl extends ChangeNotifier implements YoutubeAuthService {
       }
     }
 
-    // TV first: device-flow OAuth tokens are only accepted by the
-    // TV client (the Phase 2 lesson); WEB is the fallback.
+    // The subscriptions feed (FEsubscriptions) is the most
+    // reliable source with TV OAuth tokens: `guide` answers 400
+    // INVALID_ARGUMENT and FEchannels can come back empty. TV
+    // first (the Phase 2 lesson); WEB is the fallback. The feed
+    // is paged a few times to widen channel coverage.
+    Future<List<YoutubeSubscription>?> feedAttempt({bool tv = false}) async {
+      try {
+        final found = <String, YoutubeSubscription>{};
+        String? continuation;
+        for (var page = 0; page < 3; page++) {
+          final data = await innertubePost(
+            'browse',
+            continuation == null
+                ? {
+                    'browseId': 'FEsubscriptions',
+                    'subscriptionSettingsState':
+                        'MY_SUBS_SETTINGS_STATE_LAYOUT_FORMAT_LIST',
+                  }
+                : {'continuation': continuation},
+            clientName: tv ? _tvClientName : 'WEB',
+            clientVersion: tv ? _tvClientVersion : null,
+            clientNameId: tv ? _tvClientNameId : '1',
+          );
+          for (final sub
+              in YoutubeSubscription.fromSubscriptionsFeedResponse(data)) {
+            found[sub.channelId] = sub;
+          }
+          continuation = YoutubeSubscription.continuationTokenOf(data);
+          if (continuation == null) break;
+        }
+        if (found.isEmpty) {
+          debugPrint('[InnertubeAuth] fetchSubscriptions FEsubscriptions '
+              '(${tv ? 'TV' : 'WEB'}) returned no channels');
+          return null;
+        }
+        return found.values.toList();
+      } on YoutubeAuthException catch (e) {
+        lastError = e;
+        debugPrint('[InnertubeAuth] fetchSubscriptions FEsubscriptions '
+            '(${tv ? 'TV' : 'WEB'}) failed: $e');
+        return null;
+      }
+    }
+
     final attempts = <Future<List<YoutubeSubscription>?> Function()>[
-      () =>
-          attempt('guide', {}, YoutubeSubscription.fromGuideResponse, tv: true),
+      () => feedAttempt(tv: true),
       () => attempt(
             'browse',
             {'browseId': 'FEchannels'},
             YoutubeSubscription.fromChannelsFeedResponse,
             tv: true,
           ),
+      () => feedAttempt(),
       () => attempt(
           'browse',
           {
             'browseId': 'FEchannels',
           },
           YoutubeSubscription.fromChannelsFeedResponse),
+      () =>
+          attempt('guide', {}, YoutubeSubscription.fromGuideResponse, tv: true),
       () => attempt('guide', {}, YoutubeSubscription.fromGuideResponse),
     ];
 

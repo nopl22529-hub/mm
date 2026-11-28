@@ -74,6 +74,195 @@ class YoutubeSubscription {
     return found.values.toList();
   }
 
+  /// Extracts the unique channels from a `browse` FEsubscriptions
+  /// feed response (videos from subscribed channels). Used when
+  /// the direct channel-list endpoints are unavailable; coverage
+  /// is limited to channels with videos in the fetched pages.
+  static List<YoutubeSubscription> fromSubscriptionsFeedResponse(
+    Map<String, dynamic> json,
+  ) {
+    final found = <String, YoutubeSubscription>{};
+
+    void add(String? channelId, String? title, String? avatarUrl) {
+      if (channelId != null && channelId.startsWith('UC')) {
+        found.putIfAbsent(
+          channelId,
+          () => YoutubeSubscription(
+            channelId: channelId,
+            title: title ?? channelId,
+            avatarUrl: avatarUrl,
+          ),
+        );
+      }
+    }
+
+    void visit(Object? node) {
+      if (node is Map<String, dynamic>) {
+        final video = node['videoRenderer'] ?? node['compactVideoRenderer'];
+        if (video is Map<String, dynamic>) {
+          String? avatarUrl;
+          final supported = video['channelThumbnailSupportedRenderers'];
+          if (supported is Map<String, dynamic>) {
+            final withLink = supported['channelThumbnailWithLinkRenderer'];
+            if (withLink is Map<String, dynamic>) {
+              avatarUrl = _thumbnailOf(withLink['thumbnail']);
+            }
+          }
+          add(
+            _browseIdOf(video['ownerText']) ??
+                _browseIdOf(video['longBylineText']) ??
+                _browseIdOf(video['shortBylineText']),
+            _textOf(video['ownerText']) ??
+                _textOf(video['longBylineText']) ??
+                _textOf(video['shortBylineText']),
+            avatarUrl,
+          );
+        }
+
+        final lockup = node['lockupViewModel'];
+        if (lockup is Map<String, dynamic>) {
+          final contentType = lockup['contentType'];
+          if (contentType == null || contentType.toString().contains('VIDEO')) {
+            final metadata = lockup['metadata'];
+            if (metadata is Map<String, dynamic>) {
+              final meta = metadata['lockupMetadataViewModel'];
+              if (meta is Map<String, dynamic>) {
+                String? avatarUrl;
+                final image = meta['image'];
+                if (image is Map<String, dynamic>) {
+                  final avatar = image['avatarViewModel'];
+                  if (avatar is Map<String, dynamic>) {
+                    avatarUrl = _thumbnailOf(avatar['image']) ??
+                        _sourcesOf(avatar['image']);
+                  }
+                }
+                final rows = meta['metadata'];
+                if (rows is Map<String, dynamic>) {
+                  final contentMetadata = rows['contentMetadataViewModel'];
+                  if (contentMetadata is Map<String, dynamic>) {
+                    final metadataRows = contentMetadata['metadataRows'];
+                    if (metadataRows is List && metadataRows.isNotEmpty) {
+                      final first = metadataRows.first;
+                      if (first is Map<String, dynamic>) {
+                        final parts = first['metadataParts'];
+                        if (parts is List && parts.isNotEmpty) {
+                          final part = parts.first;
+                          if (part is Map<String, dynamic>) {
+                            add(
+                              _browseIdOf(part['text']),
+                              _textOf(part['text']),
+                              avatarUrl,
+                            );
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        for (final child in node.values) {
+          visit(child);
+        }
+      } else if (node is List) {
+        for (final child in node) {
+          visit(child);
+        }
+      }
+    }
+
+    visit(json);
+    return found.values.toList();
+  }
+
+  /// Finds a continuation token for paging a browse response.
+  static String? continuationTokenOf(Map<String, dynamic> json) {
+    String? token;
+
+    void visit(Object? node) {
+      if (token != null) return;
+      if (node is Map<String, dynamic>) {
+        final item = node['continuationItemRenderer'];
+        if (item is Map<String, dynamic>) {
+          final endpoint = item['continuationEndpoint'];
+          if (endpoint is Map<String, dynamic>) {
+            final command = endpoint['continuationCommand'];
+            if (command is Map<String, dynamic> && command['token'] is String) {
+              token = command['token'] as String;
+              return;
+            }
+          }
+        }
+        for (final child in node.values) {
+          visit(child);
+        }
+      } else if (node is List) {
+        for (final child in node) {
+          visit(child);
+        }
+      }
+    }
+
+    visit(json);
+    return token;
+  }
+
+  static String? _browseIdOf(Object? node) {
+    if (node is Map<String, dynamic>) {
+      final runs = node['runs'];
+      if (runs is List) {
+        for (final run in runs) {
+          if (run is Map<String, dynamic>) {
+            final endpoint = run['navigationEndpoint'];
+            if (endpoint is Map<String, dynamic>) {
+              final browse = endpoint['browseEndpoint'];
+              if (browse is Map<String, dynamic>) {
+                final browseId = browse['browseId'];
+                if (browseId is String && browseId.startsWith('UC')) {
+                  return browseId;
+                }
+              }
+            }
+          }
+        }
+      }
+      final commandRuns = node['commandRuns'];
+      if (commandRuns is List) {
+        for (final run in commandRuns) {
+          if (run is Map<String, dynamic>) {
+            final onTap = run['onTap'];
+            if (onTap is Map<String, dynamic>) {
+              final command = onTap['innertubeCommand'];
+              if (command is Map<String, dynamic>) {
+                final browse = command['browseEndpoint'];
+                if (browse is Map<String, dynamic>) {
+                  final browseId = browse['browseId'];
+                  if (browseId is String && browseId.startsWith('UC')) {
+                    return browseId;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      final endpoint = node['navigationEndpoint'];
+      if (endpoint is Map<String, dynamic>) {
+        final browse = endpoint['browseEndpoint'];
+        if (browse is Map<String, dynamic>) {
+          final browseId = browse['browseId'];
+          if (browseId is String && browseId.startsWith('UC')) {
+            return browseId;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   /// Parses a `guide` response: guide entries whose browse endpoint
   /// points at a channel.
   static List<YoutubeSubscription> fromGuideResponse(
